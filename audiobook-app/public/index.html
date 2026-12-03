@@ -7,22 +7,29 @@
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <header class="header">
-    <div class="logo">
+    <header class="site-header">
+  <div class="header-inner">
+      <div class="logo">
         <img src="images/music.png" alt="Logo" />
         <p class="logo-text">AudioPulse</p>
       </div>
-      <div class="right-side">
-      <div class="search-bar">
-        <img src="images/magnifying-glass.png" alt="Logo" />
-        <input type="text" placeholder="Search for audiobooks..." />
-        <button class="search-button"><img src="images/right-arrow.png" alt="Search" /></button>
-      </div>
-      <div class="audio-player-page-btn">
-        <img src="images/headphones.png" alt="Audio Player" />
-        <p class="audio-player-text">Now Playing</p>
-      </div>
-    </header>
+
+    <form class="search-box" role="search" onsubmit="return false;">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Search titles, authors, narrators..."
+        aria-label="Search audiobooks"
+      />
+    </form>
+
+    <button type="button" class="now-playing-pill" id="nav-now-playing">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>Now Playing</span>
+    </button>
+  </div>
+</header>
     <section class="library-main-content">
         <div class="Library-Title">
               <h2>Audiobook Library</h2>
