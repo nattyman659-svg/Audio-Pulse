@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AudioPulse </title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="header">
+    <div class="logo">
+        <img src="images/music.png" alt="Logo" />
+        <p class="logo-text">AudioPulse</p>
+      </div>
+      <div class="right-side">
+      <div class="search-bar">
+        <img src="images/magnifying-glass.png" alt="Logo" />
+        <input type="text" placeholder="Search for audiobooks..." />
+        <button class="search-button"><img src="images/right-arrow.png" alt="Search" /></button>
+      </div>
+      <div class="audio-player-page-btn">
+        <img src="images/headphones.png" alt="Audio Player" />
+        <p class="audio-player-text">Now Playing</p>
+      </div>
+    </header>
+    <section class="library-main-content">
+        <div class="Library-Title">
+              <h2>Audiobook Library</h2>
+        </div>
+      <div class="library-grid">
+  <a href="#" class="book-card">
+    <div class="cover-wrapper">
+      <img src="${book.coverUrl}" alt="${book.title}" class="book-cover" />
+    </div>
+    <div class="book-info">
+      <h3 class="book-title">${book.title}</h3>
+      <p class="book-author">${book.author}</p>
+    </div>
+  </a>
+  <div class="loading-btn">
+    <button id="load-more-button">Load More</button>
+  </div>
+</div>
+    </section>
+
+
+    <section class="audio-player-section" style="display: none;">
+      <div class="audio-player">
+        <h2>Now Playing</h2>
+        <div class="player-controls">
+          <button id="prev-button">Prev</button>
+          <button id="play-pause-button">Play</button>
+          <button id="next-button">Next</button>
+        </div>
+        <audio id="audio-player" controls></audio>
+      </div>
+    <script src="app.js"></script>
+  </body>
