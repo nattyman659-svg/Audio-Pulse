@@ -4,7 +4,7 @@ import { fetchBooks, fetchChapters } from './catalog.js';
 const app = express();
 app.get('/', (req, res) => {
   res.redirect('/index.html');
-});
+}); 
 
 app.get('/api/books', async (req, res) => {
   try {
