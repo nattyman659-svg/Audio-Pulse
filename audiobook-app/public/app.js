@@ -188,3 +188,212 @@ searchForm.addEventListener('submit', (e) => {
   page = 1;
   loadBooks(false);
 });
+function setPlayingState(isPlaying) {
+  // \uFE0E forces the plain text arrow instead of an emoji on phones
+  playBtn.textContent = isPlaying ? '❚❚' : '▶\uFE0E';
+}
+
+function updateProgressUI() {
+  const dur = audio.duration;
+  const cur = audio.currentTime || 0;
+  currentTimeEl.textContent = formatTime(cur);
+
+  if (Number.isFinite(dur) && dur > 0) {
+    seekSlider.max = dur;
+    seekSlider.value = cur;
+    totalTimeEl.textContent = formatTime(dur);
+  } else {
+    seekSlider.max = 100;
+    seekSlider.value = 0;
+    totalTimeEl.textContent = '0:00';
+  }
+}
+
+function updateChapterSummary() {
+  const n = chapters.length;
+  chapterCountEl.textContent = `${n} ${n === 1 ? 'chapter' : 'chapters'}`;
+  const total = chapters.reduce((sum, c) => sum + toSeconds(c.length), 0);
+  totalDurationEl.textContent = formatTotal(total);
+}
+
+function renderChapters() {
+  chapterListEl.innerHTML = chapters
+    .map((c, i) => {
+      const secs = toSeconds(c.length);
+      return `
+        <li class="chapter-item" data-index="${i}">
+          <span class="chapter-title">${i + 1}. ${escapeHtml(c.name)}</span>
+          <span class="chapter-duration">${secs ? formatTime(secs) : ''}</span>
+        </li>`;
+    })
+    .join('');
+}
+
+function highlightChapter() {
+  [...chapterListEl.children].forEach((li, i) => li.classList.toggle('is-active', i === currentIndex));
+  chapterListEl.children[currentIndex]?.scrollIntoView({ block: 'nearest' });
+}
+
+function loadChapter(index, autoplay = true) {
+  if (index < 0 || index >= chapters.length) return;
+  currentIndex = index;
+  const chapter = chapters[index];
+
+  audio.src = chapter.url;
+  audio.defaultPlaybackRate = SPEEDS[speedIndex];
+  audio.playbackRate = SPEEDS[speedIndex];
+
+  chapterTitleEl.textContent = `${index + 1}. ${chapter.name}`;
+  highlightChapter();
+  updateProgressUI();
+
+  if (autoplay) audio.play().catch(() => {});
+}
+
+async function openBook(book) {
+  // Same book already loaded: just go back to the player
+  if (currentBook && currentBook.id === book.id && chapters.length) {
+    showView('player');
+    return;
+  }
+
+  const token = ++openToken;
+  currentBook = book;
+  chapters = [];
+  currentIndex = 0;
+
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  setPlayingState(false);
+
+  coverEl.style.visibility = 'visible';
+  coverEl.src = coverUrl(book.id);
+  coverEl.alt = book.title;
+  bookTitleEl.textContent = book.title;
+  authorEl.textContent = `By ${book.author}`;
+  chapterTitleEl.textContent = 'Loading chapters...';
+  chapterListEl.innerHTML = '';
+  updateChapterSummary();
+  updateProgressUI();
+  showView('player');
+
+  try {
+    const res = await fetch(`/api/books/${encodeURIComponent(book.id)}/chapters`);
+    if (!res.ok) throw new Error('Server error ' + res.status);
+    const data = await res.json();
+    if (token !== openToken) return; // user opened another book meanwhile
+
+    chapters = data;
+    if (!chapters.length) {
+      chapterTitleEl.textContent = 'No chapters found for this book.';
+      return;
+    }
+    renderChapters();
+    updateChapterSummary();
+    loadChapter(0, false); // browsers block autoplay until the user clicks play
+  } catch (err) {
+    if (token !== openToken) return;
+    chapterTitleEl.textContent = 'Could not load chapters: ' + err.message;
+  }
+}
+
+function togglePlay() {
+  if (!audio.getAttribute('src')) return;
+  if (audio.paused) audio.play().catch(() => {});
+  else audio.pause();
+}
+
+// Controls
+playBtn.addEventListener('click', togglePlay);
+
+prevBtn.addEventListener('click', () => {
+  // Past 5 seconds: restart this chapter. Otherwise go to the previous one.
+  if (audio.currentTime > 5 || currentIndex === 0) audio.currentTime = 0;
+  else loadChapter(currentIndex - 1);
+});
+
+nextBtn.addEventListener('click', () => {
+  if (currentIndex < chapters.length - 1) loadChapter(currentIndex + 1);
+});
+
+skipBackBtn.addEventListener('click', () => {
+  audio.currentTime = Math.max(0, audio.currentTime - BACK_SECONDS);
+});
+
+skipForwardBtn.addEventListener('click', () => {
+  const limit = Number.isFinite(audio.duration) ? audio.duration : Infinity;
+  audio.currentTime = Math.min(limit, audio.currentTime + FORWARD_SECONDS);
+});
+
+speedBtn.addEventListener('click', () => {
+  speedIndex = (speedIndex + 1) % SPEEDS.length;
+  audio.defaultPlaybackRate = SPEEDS[speedIndex];
+  audio.playbackRate = SPEEDS[speedIndex];
+  speedBtn.textContent = speedLabel(SPEEDS[speedIndex]);
+});
+
+seekSlider.addEventListener('input', () => {
+  audio.currentTime = Number(seekSlider.value);
+  updateProgressUI();
+});
+
+chapterListEl.addEventListener('click', (e) => {
+  const li = e.target.closest('.chapter-item');
+  if (li) loadChapter(Number(li.dataset.index));
+});
+
+// Audio events
+audio.addEventListener('play', () => setPlayingState(true));
+audio.addEventListener('pause', () => setPlayingState(false));
+audio.addEventListener('loadedmetadata', updateProgressUI);
+audio.addEventListener('durationchange', updateProgressUI);
+audio.addEventListener('timeupdate', updateProgressUI);
+
+audio.addEventListener('ended', () => {
+  if (currentIndex < chapters.length - 1) loadChapter(currentIndex + 1);
+  else setPlayingState(false);
+});
+
+audio.addEventListener('error', () => {
+  if (audio.getAttribute('src')) {
+    chapterTitleEl.textContent = 'Could not play this chapter. Try another one.';
+    setPlayingState(false);
+  }
+});
+
+// Spacebar toggles play on the player page
+document.addEventListener('keydown', (e) => {
+  if (playerView.classList.contains('hidden')) return;
+  const tag = e.target.tagName;
+  if (e.code === 'Space' && !['INPUT', 'BUTTON', 'TEXTAREA'].includes(tag)) {
+    e.preventDefault();
+    togglePlay();
+  }
+});
+
+/* ---------- Navigation ---------- */
+
+backToLibraryBtn.addEventListener('click', () => showView('library'));
+
+nowPlayingBtn.addEventListener('click', () => {
+  if (currentBook) showView('player');
+  else statusEl.textContent = 'Pick a book to start listening.';
+});
+
+/* ---------- Start ---------- */
+
+setPlayingState(false);
+loadBooks();
+
+function loadChapter(index) {
+  if (!state.currentBook || !state.currentBook.chapters[index]) return;
+
+  const chapter = state.currentBook.chapters[index];
+  elements.audio.src = chapter.audioUrl;
+  elements.audio.playbackRate = state.playbackSpeed;
+
+  elements.audio.addEventListener('loadedmetadata', () => {
+    elements.durationEl.textContent = formatTime(elements.audio.duration);
+  }, { once: true });
+}

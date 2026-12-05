@@ -1,6 +1,10 @@
 import express from 'express';
 import { fetchBooks, fetchChapters } from './catalog.js';
 
+
+const cors = require('cors');
+app.use(cors());
+
 const app = express();
 app.use(express.static('public'));
 
