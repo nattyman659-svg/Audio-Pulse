@@ -1,27 +1,22 @@
 :root {
-  /* 60% Primary / Dominant */
   --bg-ozone: #0b0e14;
   --bg-depth: #141824;
   --bg-elevated: #1a2030;
   --bg-placeholder: #1f2538;
 
-  /* 30% Secondary */
   --lavender: #b79ced;
   --lavender-soft: rgba(183, 156, 237, 0.16);
   --lavender-border: rgba(183, 156, 237, 0.24);
   --lavender-glow: rgba(183, 156, 237, 0.2);
 
-  /* 10% Accent */
   --yellow: #ffd84d;
   --yellow-soft: rgba(255, 216, 77, 0.12);
   --yellow-ring: rgba(255, 216, 77, 0.22);
 
-  /* Neutrals */
   --text-main: #eef0f4;
   --text-muted: #9aa1ae;
   --text-dark: #14101f;
 
-  /* Typography */
   --font-display: 'Wix Madefor Display', system-ui, sans-serif;
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-mono: 'Source Code Pro', monospace;
@@ -48,7 +43,6 @@ body {
   display: none !important;
 }
 
-/* Shared Sticky Header */
 .site-header {
   position: sticky;
   top: 0;
@@ -104,7 +98,6 @@ body {
   color: var(--lavender);
 }
 
-/* Header Controls by View */
 .header-library-controls {
   display: flex;
   align-items: center;
@@ -203,14 +196,12 @@ body {
   box-shadow: 0 0 8px rgba(255, 216, 77, 0.7);
 }
 
-/* Main Container */
 .app-main {
   max-width: 1240px;
   margin: 0 auto;
   padding: 28px 20px 64px;
 }
 
-/* Screen A: Library View */
 .library-top {
   display: flex;
   flex-wrap: wrap;
@@ -329,7 +320,6 @@ body {
   filter: brightness(1.04);
 }
 
-/* Screen B: Audio Player View */
 .player-layout {
   display: grid;
   grid-template-columns: 380px minmax(0, 1fr);
@@ -500,7 +490,6 @@ body {
   background-color: var(--lavender-soft);
 }
 
-/* Right Chapters Panel */
 .chapters-panel {
   background-color: var(--bg-depth);
   border: 1px solid var(--lavender-border);
@@ -578,7 +567,6 @@ body {
   color: var(--yellow);
 }
 
-/* Responsive Breakpoints */
 @media (max-width: 800px) {
   .player-layout {
     grid-template-columns: 1fr;

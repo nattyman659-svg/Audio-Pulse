@@ -20,7 +20,6 @@
       <h1 class="brand-name">AudioPulse</h1>
     </div>
 
-    <!-- Library View Controls -->
     <div class="header-library-controls">
       <form class="search-box" role="search" onsubmit="return false;">
         <span class="search-icon" aria-hidden="true">🔍</span>
@@ -39,7 +38,6 @@
       </button>
     </div>
 
-    <!-- Player View Controls -->
     <div class="header-player-controls">
       <button type="button" class="back-library-btn" id="back-to-library-btn">
         <span aria-hidden="true">←</span>
@@ -50,7 +48,6 @@
 </header>
 
   <main class="app-main">
-    <!-- SCREEN A: CATALOG / LIBRARY VIEW -->
     <section class="view-section library-view" id="library-view" aria-label="Audiobook Library">
       <div class="library-top">
         <h1 class="library-heading">Audiobook Library</h1>
@@ -58,7 +55,6 @@
       </div>
 
       <div class="book-grid" id="book-grid">
-        <!-- Dynamically populated book cards -->
       </div>
 
       <div class="pagination-wrap">
@@ -66,10 +62,8 @@
       </div>
     </section>
 
-    <!-- SCREEN B: AUDIO PLAYER VIEW -->
     <section class="view-section player-view hidden" id="player-view" aria-label="Audio Player">
       <div class="player-layout">
-        <!-- Left Player Panel (380px on desktop) -->
         <aside class="player-panel">
           <div class="player-cover-box">
             <img src="" alt="" class="player-cover-img" id="player-cover" />
@@ -126,7 +120,6 @@
           </div>
         </aside>
 
-        <!-- Right Chapter List Panel -->
         <section class="chapters-panel" aria-label="Chapters">
           <div class="chapters-top">
             <h2 class="chapters-heading">Chapters</h2>
@@ -138,7 +131,6 @@
           </div>
 
           <ul class="chapter-list" id="chapter-list">
-            <!-- Dynamically populated chapter items -->
           </ul>
         </section>
       </div>

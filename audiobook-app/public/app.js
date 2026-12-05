@@ -105,3 +105,86 @@ function showView(view) {
   playerView.classList.toggle('hidden', view !== 'player');
   window.scrollTo(0, 0);
 }
+
+function bookCard(book) {
+  return `
+    <a href="#" class="book-card"
+       data-id="${escapeHtml(book.id)}"
+       data-title="${escapeHtml(book.title)}"
+       data-author="${escapeHtml(book.author)}">
+      <div class="cover-wrapper">
+        <img src="${escapeHtml(book.cover || coverUrl(book.id))}" alt="" class="book-cover" loading="lazy" />
+      </div>
+      <div class="book-info">
+        <h3 class="book-title">${escapeHtml(book.title)}</h3>
+        <p class="book-author">${escapeHtml(book.author)}</p>
+      </div>
+    </a>`;
+}
+
+function updateLibraryCount() {
+  const n = grid.children.length;
+  if (!n) libraryCount.textContent = '';
+  else if (query) libraryCount.textContent = `${n} results for “${query}”`;
+  else libraryCount.textContent = `Showing ${n} titles`;
+}
+
+async function loadBooks(append = false) {
+  if (loading) return;
+  loading = true;
+  statusEl.textContent = 'Loading...';
+  loadMoreBtn.classList.add('hidden');
+
+  try {
+    const res = await fetch(`/api/books?page=${page}&q=${encodeURIComponent(query)}`);
+    if (!res.ok) throw new Error('Server error ' + res.status);
+    const books = await res.json();
+
+    const html = books.map(bookCard).join('');
+    if (append) grid.insertAdjacentHTML('beforeend', html);
+    else grid.innerHTML = html;
+
+    statusEl.textContent = !append && books.length === 0 ? 'No books found.' : '';
+    loadMoreBtn.classList.toggle('hidden', books.length < PAGE_SIZE);
+    updateLibraryCount();
+  } catch (err) {
+    statusEl.textContent = 'Could not load books: ' + err.message;
+    if (append) {
+      page--;
+      loadMoreBtn.classList.remove('hidden');
+    }
+  } finally {
+    loading = false;
+  }
+}
+
+grid.addEventListener('click', (e) => {
+  const card = e.target.closest('.book-card');
+  if (!card) return;
+  e.preventDefault();
+  openBook({
+    id: card.dataset.id,
+    title: card.dataset.title,
+    author: card.dataset.author,
+  });
+});
+
+grid.addEventListener('error', (e) => {
+  if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden';
+}, true);
+
+coverEl.addEventListener('error', () => {
+  coverEl.style.visibility = 'hidden';
+});
+
+loadMoreBtn.addEventListener('click', () => {
+  page++;
+  loadBooks(true);
+});
+
+searchForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  query = searchInput.value.trim();
+  page = 1;
+  loadBooks(false);
+});
