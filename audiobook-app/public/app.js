@@ -1,9 +1,8 @@
 const header = document.querySelector('.site-header');
 const libraryView = document.getElementById('library-view');
 const playerView = document.getElementById('player-view');
-const logoLink = document.getElementById('logo-link');
-const searchForm = searchInput.closest('form');
 const searchInput = document.getElementById('search-input');
+const searchForm = searchInput.closest('form');
 const nowPlayingBtn = document.getElementById('now-playing-btn');
 const backToLibraryBtn = document.getElementById('back-to-library-btn');
 
@@ -12,8 +11,8 @@ const SPEEDS = [1, 1.25, 1.5,  2, 0.75];
 const BACK_SECONDS = 15;
 const FORWARD_SECONDS = 30;
 
-const libaryCount = document.getElementById('library-count');
-const grid = document.getElementById('grid');
+const libraryCount = document.getElementById('library-count');
+const grid = document.getElementById('book-grid');
 const loadMoreBtn = document.getElementById('load-more-btn');
 
 const coverEl = document.getElementById('player-cover');
@@ -22,7 +21,7 @@ const chapterTitleEl =document.getElementById('player-chapter-title');
 const authorEl = document.getElementById('player-author');
 const narratorEl = document.getElementById('player-narrator');
 const seekSlider = document.getElementById('seek-slider');
-const currentTImeEl = document.getElementById('current-time');
+const currentTimeEl = document.getElementById('current-time');
 const totalTimeEl = document.getElementById('total-time');
 const prevBtn = document.getElementById('prev-chapter-btn');
 const skipBackBtn = document.getElementById('skip-back-btn');
@@ -61,10 +60,14 @@ let openToken = 0;
 
 
 function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, (c) => ({
-        '&' : '&amp;','<' : '&alt;' , '>' : '&gt;' ,'"' : '&quot' , "'": '&#39;', }[c]));
-
-    }
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[c]));
+}
 
 function coverUrl(id) {
     return `https://archive.org/services/img/${encodeURIComponent(id)}`;
@@ -343,7 +346,6 @@ chapterListEl.addEventListener('click', (e) => {
   if (li) loadChapter(Number(li.dataset.index));
 });
 
-// Audio events
 audio.addEventListener('play', () => setPlayingState(true));
 audio.addEventListener('pause', () => setPlayingState(false));
 audio.addEventListener('loadedmetadata', updateProgressUI);
@@ -385,15 +387,3 @@ nowPlayingBtn.addEventListener('click', () => {
 
 setPlayingState(false);
 loadBooks();
-
-function loadChapter(index) {
-  if (!state.currentBook || !state.currentBook.chapters[index]) return;
-
-  const chapter = state.currentBook.chapters[index];
-  elements.audio.src = chapter.audioUrl;
-  elements.audio.playbackRate = state.playbackSpeed;
-
-  elements.audio.addEventListener('loadedmetadata', () => {
-    elements.durationEl.textContent = formatTime(elements.audio.duration);
-  }, { once: true });
-}

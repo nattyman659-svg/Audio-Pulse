@@ -5,7 +5,7 @@ export async function fetchBooks(page = 1, query = '') {
     const params = new URLSearchParams({
         q,
         rows: '30' ,
-        page: string (page),
+        page: String(page),
         output: 'json',
         sort: 'downloads desc'
     });
